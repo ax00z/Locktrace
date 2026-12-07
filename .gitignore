@@ -6,8 +6,6 @@ dist
 .DS_Store
 Thumbs.db
 
-# Local tool and cache folders
-.claude/
-CLAUDE.md
+# Python cache
 __pycache__/
 *.py[cod]
