@@ -1,6 +1,6 @@
 # Locktrace
 
-A real-time theft analytics dashboard for the City of Toronto, built on publicly available Toronto Police Service data. The application visualises auto and bicycle theft incidents from the past three months on an interactive map, supported by statistical breakdowns and filterable tables.
+A theft analytics dashboard for the City of Toronto, built on publicly available Toronto Police Service data. The application visualises auto and bicycle theft incidents from the latest three months of published data on an interactive map, supported by statistical breakdowns and filterable tables.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Node](https://img.shields.io/badge/node-20-green)

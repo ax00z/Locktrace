@@ -27,8 +27,8 @@ export function Header() {
   ];
 
   const views: { value: ViewMode; label: string; Icon: typeof Crosshair }[] = [
-    { value: 'scatter', label: 'NODES', Icon: Crosshair },
-    { value: 'heatmap', label: 'MATRIX', Icon: BarChart3 },
+    { value: 'scatter', label: 'POINTS', Icon: Crosshair },
+    { value: 'heatmap', label: 'HEATMAP', Icon: BarChart3 },
   ];
 
   const dark = theme === 'dark';

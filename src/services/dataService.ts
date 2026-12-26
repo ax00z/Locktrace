@@ -3,7 +3,7 @@ import type { TheftRecord } from '../types';
 const GITHUB_RAW_URL =
   'https://raw.githubusercontent.com/ax00z/locktrace/main/public/data/locktrace_live.json';
 
-const LOCAL_FALLBACK = '/data/locktrace_live.json';
+const LOCAL_FALLBACK = './data/locktrace_live.json';
 
 async function loadFromUrl(url: string): Promise<TheftRecord[]> {
   const resp = await fetch(`${url}?_t=${Date.now()}`, { cache: 'no-store' });

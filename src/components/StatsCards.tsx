@@ -36,12 +36,12 @@ export function StatsCards() {
   const mutedText = dark ? 'text-[#8a919e]' : 'text-[#52525b]';
 
   const cards = [
-    { label: 'TOTAL INGEST', value: stats.total.toLocaleString(), icon: Database, accent: mainAccent },
-    { label: 'AUTO (TARGET)', value: stats.autoCount.toLocaleString(), icon: Car, accent: 'text-[#eab308]' },
-    { label: 'BIKE (TARGET)', value: stats.bikeCount.toLocaleString(), icon: Bike, accent: 'text-[#3b82f6]' },
-    { label: 'PEAK ACTIVITY', value: `${String(stats.peakHour).padStart(2, '0')}:00`, icon: Clock, accent: mainAccent },
-    { label: 'RATE / DAY', value: stats.dailyAvg, icon: Activity, accent: mainAccent },
-    { label: 'PRIORITY SECTOR', value: stats.hotspot.length > 15 ? stats.hotspot.slice(0, 13) + '…' : stats.hotspot, icon: Crosshair, accent: 'text-[#ef4444]' },
+    { label: 'TOTAL', value: stats.total.toLocaleString(), icon: Database, accent: mainAccent },
+    { label: 'AUTO', value: stats.autoCount.toLocaleString(), icon: Car, accent: 'text-[#eab308]' },
+    { label: 'BIKE', value: stats.bikeCount.toLocaleString(), icon: Bike, accent: 'text-[#3b82f6]' },
+    { label: 'PEAK HOUR', value: `${String(stats.peakHour).padStart(2, '0')}:00`, icon: Clock, accent: mainAccent },
+    { label: 'DAILY AVG', value: stats.dailyAvg, icon: Activity, accent: mainAccent },
+    { label: 'HOTSPOT', value: stats.hotspot.length > 15 ? stats.hotspot.slice(0, 13) + '…' : stats.hotspot, icon: Crosshair, accent: 'text-[#ef4444]' },
   ];
 
   return (

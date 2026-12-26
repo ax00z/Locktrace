@@ -334,7 +334,7 @@ export function TheftMap() {
           </div>
           <div className={`text-[9px] space-y-1 mt-2 tracking-widest ${dark ? 'text-[#8a919e]' : 'text-[#52525b]'}`}>
             <div>LOC: {hovered.neighbourhood}</div>
-            <div>TME: {hovered.date} [{String(hovered.hour).padStart(2, '0')}:00]</div>
+            <div>TIME: {hovered.date} [{String(hovered.hour).padStart(2, '0')}:00]</div>
           </div>
         </div>
       )}

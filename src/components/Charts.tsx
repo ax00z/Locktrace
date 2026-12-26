@@ -38,10 +38,12 @@ export function Charts() {
       anchorMonth = maxYM % 100;
     }
     const months: { key: string; label: string }[] = [];
-    for (let i = 5; i >= 0; i--) {
+    const minYM = allRecords.reduce((min, r) => Math.min(min, r.year * 100 + r.month), Infinity);
+    for (let i = 3; i >= 0; i--) {
       let m = anchorMonth - i;
       let y = anchorYear;
       while (m <= 0) { m += 12; y--; }
+      if (y * 100 + m < minYM) continue;
       months.push({
         key: `${y}-${String(m).padStart(2, '0')}`,
         label: `${MONTH_NAMES[m - 1]} '${String(y).slice(2)}`,
@@ -110,7 +112,7 @@ export function Charts() {
         <div className={cardClass}>
           <div className="flex items-center gap-2 mb-4 border-b pb-2 border-current" style={{ borderColor: dark ? '#22262f' : '#e4e4e7' }}>
             <Clock className={`w-3.5 h-3.5 ${titleColor}`} />
-            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>TEMPORAL DISTRIBUTION</h3>
+            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>HOURLY</h3>
           </div>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={hourlyData} barGap={0} barCategoryGap="20%">
@@ -126,7 +128,7 @@ export function Charts() {
         <div className={cardClass}>
           <div className="flex items-center gap-2 mb-4 border-b pb-2 border-current" style={{ borderColor: dark ? '#22262f' : '#e4e4e7' }}>
             <Activity className={`w-3.5 h-3.5 ${titleColor}`} />
-            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>INCIDENT VELOCITY</h3>
+            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>MONTHLY</h3>
           </div>
           <ResponsiveContainer width="100%" height={180}>
             <AreaChart data={monthlyData}>
@@ -142,7 +144,7 @@ export function Charts() {
         <div className={cardClass}>
           <div className="flex items-center gap-2 mb-4 border-b pb-2 border-current" style={{ borderColor: dark ? '#22262f' : '#e4e4e7' }}>
             <Crosshair className={`w-3.5 h-3.5 ${titleColor}`} />
-            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>SECTOR FREQUENCY</h3>
+            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>NEIGHBOURHOODS</h3>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={topNeighbourhoods} layout="vertical">
@@ -158,7 +160,7 @@ export function Charts() {
         <div className={cardClass}>
           <div className="flex items-center gap-2 mb-4 border-b pb-2 border-current" style={{ borderColor: dark ? '#22262f' : '#e4e4e7' }}>
             <Building2 className={`w-3.5 h-3.5 ${titleColor}`} />
-            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>ENVIRONMENT TYPOLOGY</h3>
+            <h3 className={`text-[11px] font-bold tracking-widest ${titleColor}`}>PREMISE</h3>
           </div>
           <ResponsiveContainer width="100%" height={160}>
             <PieChart>
