@@ -5,6 +5,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 LIVE_API = (
     "https://services.arcgis.com/S9th0jAJ7bqgIRjw/arcgis/rest/services/"
@@ -21,13 +22,12 @@ BIKE_API = (
 
 DATA_FILE = "public/data/locktrace_live.json"
 MAX_HISTORY_DAYS = 90
+TORONTO = ZoneInfo("America/Toronto")
 
 
 def parse_event_datetime(raw_date):
-    now = datetime.now()
-
     if raw_date is None:
-        return now
+        return None
 
     if isinstance(raw_date, str):
         text = raw_date.strip()
@@ -35,9 +35,9 @@ def parse_event_datetime(raw_date):
             raw_date = int(text)
         else:
             try:
-                return datetime.fromisoformat(text.replace("Z", "+00:00"))
+                return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(TORONTO)
             except Exception:
-                return now
+                return None
 
     if isinstance(raw_date, (int, float)):
         ts = float(raw_date)
@@ -52,13 +52,13 @@ def parse_event_datetime(raw_date):
             ts /= 1_000
 
         try:
-            dt = datetime.fromtimestamp(ts)
+            dt = datetime.fromtimestamp(ts, TORONTO)
             if 2000 <= dt.year <= 2100:
                 return dt
         except Exception:
-            return now
+            return None
 
-    return now
+    return None
 
 
 def fetch_features(url, where="1=1", page_size=2000):
@@ -135,6 +135,14 @@ def parse_record(feature, explicit_type=None):
 
     raw_date = attr.get("OCC_DATE") or attr.get("REPORT_DATE") or attr.get("DATE")
     dt = parse_event_datetime(raw_date)
+    if dt is None or dt > datetime.now(TORONTO):
+        return None
+
+    # OCC_DATE is always midnight, the real hour is in its own field
+    try:
+        hour = int(attr.get("OCC_HOUR"))
+    except (TypeError, ValueError):
+        hour = dt.hour
 
     obj_id = (
         attr.get("EVENT_UNIQUE_ID")
@@ -149,7 +157,7 @@ def parse_record(feature, explicit_type=None):
         "year": dt.year,
         "month": dt.month,
         "day": dt.day,
-        "hour": dt.hour,
+        "hour": hour,
         "neighbourhood": str(
             attr.get("NEIGHBOURHOOD_158")
             or attr.get("NEIGHBOURHOOD_140")
@@ -211,17 +219,16 @@ def main():
     for record in new_records:
         history[record["id"]] = record
 
-    cutoff_str = (datetime.now() - timedelta(days=MAX_HISTORY_DAYS)).strftime("%Y-%m-%d")
-    final_list = [record for record in history.values() if record["date"] >= cutoff_str]
-    final_list.sort(key=lambda value: (value["date"], value["hour"]), reverse=True)
-
-    if not final_list and existing_records:
-        print("No fresh records in retention window - preserving existing dataset")
-        final_list = existing_records
-
-    if not final_list:
+    if not history:
         print("Warning: no records available - leaving database unchanged")
         return
+
+    # Police data comes out months late, so count back from the newest record, not from today
+    newest = max(record["date"] for record in history.values())
+    cutoff = datetime.fromisoformat(newest) - timedelta(days=MAX_HISTORY_DAYS)
+    cutoff_str = cutoff.strftime("%Y-%m-%d")
+    final_list = [record for record in history.values() if record["date"] >= cutoff_str]
+    final_list.sort(key=lambda value: (value["date"], value["hour"]), reverse=True)
 
     os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
     with open(DATA_FILE, "w", encoding="utf-8") as file_handle:
